@@ -6,7 +6,7 @@ This is the historical implementation plan. Read `HANDOFF_PLAN.md` first for cur
 
 Owner rules that apply to all of it: beginner-first writing; teaching-first interactives (never forced exercises); quizzes test the concept, with pools 3x the batch and answers
 not predictably the longest; never run lab binaries; original look is the default design (new visual variants are drawer choices); document everything in
-`BOOK_REVISION_PROGRESS.md`; publish only with `cd site && node scripts/publish-pages.mjs`.
+`BOOK_REVISION_PROGRESS.md`; publish only with `cd site && node scripts/publish-pages.ts`.
 
 ## A. Diff code blocks need their context
 
@@ -200,7 +200,7 @@ Findings: the folder path does not match the reader-facing number for 124 lesson
 Plan:
 1. Decide the final chapter map with the owner (beginner path first: computer and game basics, memory, assembly, tools, graphics/3D, networking, resources, Windows internals, Lua, anti-cheat, hardware). Several chapters hold 12+ lessons; consider splitting at 10.
 2. Move files so that path = reader number. **Migration hazards**: reader progress is stored under lesson ids (`gha-done`, `gha-note:<id>`, `gha-bubbles:<id>`, `gha-quiz:v7:*`, `gha-last`), quiz data in `src/data/lesson-quizzes.json` and `lesson-quiz-banks.json`, cheatsheets, reading editions, hover cards, `docs.json`, internal links, and the sidebar. Keep a redirect/alias table (Astro `redirects`) and migrate stored keys in a first-paint script, or keep ids stable and change only the displayed numbers.
-3. Re-run every check after the move: `bun run build`, `python3 scripts/check-links.py dist`, `node scripts/check-lesson-quizzes.mjs`, `node scripts/check-account.mjs`, the reading-audio and chat checks, and the contrast script.
+3. Re-run every check after the move: `bun run build`, `python3 scripts/check-links.py dist`, `node scripts/check-lesson-quizzes.ts`, `node scripts/check-account.ts`, the reading-audio and chat checks, and the contrast script.
 4. Write short "where you are" bridges between chapters, and check prerequisites (every term used before it is explained).
 
 ## D. More assembly instructions (new Instruction Set Reference chapter or lesson series)

@@ -42,7 +42,7 @@ Latest completed publication: source `25b7a59c` to Pages `26d71939` (T49–T51);
 - **T39–T40 expand coverage and repair controls:** shared author/reader margin layout, actual Delete/Hide/Restore hit targets, bubble IDs and deletion tombstones in account merge, phone state-machine layout, detector-window/priority-tree/scan-cost/toy-assembly explorers. All 148 lessons now have authored comments; 45 additional original CC0 figures provide three per reader chapter. 208 changed-page screenshots and all ten palette combinations pass. Source commits and publication receipts are at the bottom of the progress file.
 - The owner requested finish after resuming the backlog; both agents hit the account usage limit. Preserved remaining drafts under **`revision-drafts/2026-10-07/`** with a README and validation limits: D's three instruction-reference lessons; four broader clarity batches; E's four unintegrated Rust-idiom lessons; and the older reader-bubble account sync/shared margin layout draft. Reader sync/layout is now completed in active T39 source; do not reapply that older draft. T43 integrates and verifies D’s three instruction-reference lessons and 33 traces. T44 integrates E’s four Rust idiom lessons, 17 traces, six recall snippets and 60 questions; do not reapply those drafts. T45 integrates all four clarity batches plus the remaining wording audit across 77 lessons; do not reapply those drafts. T46 completes compact downloaded cheatsheets: all 155 are 14–24 lines with complete reference/formula/Q&A items and eight actual phone/desktop downloads verified. C has a concrete 155-lesson proposal and inventory; the owner requested adjustments, not approval, so no moves or key migration are authorized; T41 adds the 42 missing trace explorers and repairs long-variable table wrapping. T42 adds 32 companions, the Venn/probability board and 52 browser scene audits. Those companions did not make every original picture parameter-driven, and the initial priority tree was not yet an editor. T49–T51 address concrete artwork, changing-figure and editor gaps; further appropriate artwork and native/provider verification remain. Client account sync is implemented; real provider activation still needs owner configuration.
 - Original `_pages/2/05.md` confirms establishing context means following the target/action/function/object/caller relationship through Target → Identify → Understand → Change; it does not mean OS thread context. No files were moved or lesson IDs renumbered.
-- **T47–T48 finish the concrete accessibility repairs:** independent Alt+N Notes / Alt+B lesson list, keyboard Notes tabs and focus return, masked assistive reading copies for typing, native trace-list and ownership-button semantics, matching speed/search names, overflow-only keyboard code/diagram scrolling, readable moved/empty ownership text and correctly named detail/ledger groups. Original Appearance defaults and saved keys remain. The new repeatable `check-reader-keyboard.mjs` and `check-reader-accessibility.mjs` accept external `PLAYWRIGHT_PATH`, `CHROME_PATH`, `AXE_PATH` (accessibility only), and `BOOK_BASE_URL`; axe-core is a temporary QA dependency, not a bundled site dependency.
+- **T47–T48 finish the concrete accessibility repairs:** independent Alt+N Notes / Alt+B lesson list, keyboard Notes tabs and focus return, masked assistive reading copies for typing, native trace-list and ownership-button semantics, matching speed/search names, overflow-only keyboard code/diagram scrolling, readable moved/empty ownership text and correctly named detail/ledger groups. Original Appearance defaults and saved keys remain. The new repeatable `check-reader-keyboard.ts` and `check-reader-accessibility.ts` accept external `PLAYWRIGHT_PATH`, `CHROME_PATH`, `AXE_PATH` (accessibility only), and `BOOK_BASE_URL`; axe-core is a temporary QA dependency, not a bundled site dependency.
 - Final local Chromium: 18 accessibility states / 28 actual keys / eight actual code scrolls, zero automated WCAG-tag violations; four keyboard groups / 68 keys; 35 reader-control clicks; 12 recall groups / 120 actions. All ten palette/brightness combinations pass. WebKit: ten groups / 63 actions at 420/1280; emulated touch: eight groups / 56 taps at 375/420. Both engine sweeps predate only the final two grouping attributes, subsequently checked by the full Chromium audit. Screenshot and manual-review limitations remain in T48.
 - All verification/publication evidence and limitations are in T29–T51 at the bottom of `BOOK_REVISION_PROGRESS.md`. Firefox still fails before page creation; native Safari, physical touch, screen-reader speech, real Windows execution and live external services remain unverified. Account activation needs the owner's Supabase project URL/public key and provider setup. C remains adjustments requested, no moves approved. No lab programs were run.
 
@@ -53,8 +53,8 @@ verify with the cheap checks below. `gh-pages` is the live branch; source is `co
 
 **Done and published (source `5f64d102`, Pages `635aa2a`):**
 - Every one of the 147 lessons has its own quiz pool of at least three times the batch size (3,064
-  questions; `check-lesson-quizzes.mjs` enforces it). Answer lengths are balanced by
-  `site/scripts/quiz-balance.mjs` (the correct choice must not be clearly longest, much longer, or much
+  questions; `check-lesson-quizzes.ts` enforces it). Answer lengths are balanced by
+  `site/scripts/quiz-balance.ts` (the correct choice must not be clearly longest, much longer, or much
   shorter). Before this, the correct choice was the longest in 49% of questions; now 31%.
 - Four predict-then-check labs in lessons 3.8, 4.3, 4.5, 4.7 (framework: `PREDICT_LABS` in
   `public/scripts/learning-widgets.js`; add a lab by adding an entry and `<ConceptLab lab="...">`).
@@ -79,7 +79,7 @@ of `src/styles/learning-widgets.css`. Lessons: 2.8, 5.10, 6.6, 9.1, 13.6 (blanks
 **Concept-focused quiz rewrite — DONE 2026-10-06.** The 137 pools written that day were too tied to each page's own
 code, names and lab details (57% of the new questions, against 13% of the older ones). All 1,621 flagged
 questions were rewritten to test the underlying concept in new scenarios (now 2% page-specific), checked by
-`site/scripts/quiz-concept-check.mjs` and merged. To redo or extend: `site/scripts/quiz-rewrite-prep.py`,
+`site/scripts/quiz-concept-check.ts` and merged. To redo or extend: `site/scripts/quiz-rewrite-prep.py`,
 `quiz-rewrite-spec.md`, `quiz-rewrite-merge.py`.
 
 **Principle (owner, 2026-10-06): interactives teach, they are not required exercises.** Every widget opens
@@ -95,7 +95,7 @@ blocking within noise (pages are about 4 KB gzip heavier on average because of t
 ## NEXT AI: START HERE (written at the end of the 2026-10-06 sessions; the owner has about $2 of credits left)
 
 Read this block, then `BOOK_REVISION_PROGRESS.md` (T9 to T17 are the latest). Source branch `codex/book-revision`; live branch `gh-pages`,
-published only with `cd site && node scripts/publish-pages.mjs` after refilling the diagram cache (see "Publishing hazards" below).
+published only with `cd site && node scripts/publish-pages.ts` after refilling the diagram cache (see "Publishing hazards" below).
 The owner values: teaching-first interactives (never forced exercises), balanced non-obvious quizzes, calm minimal UI, speed, and
 detailed notes so any AI can continue. Keep agents to one or two at a time; verify with the cheap checks listed below.
 
@@ -155,8 +155,8 @@ The owner asked for plans, to be done by a later AI: diff code blocks that lack 
    margin comments, example values and cheatsheets are not fact-checked beyond the writers' own checks.
 
 ### Cheap checks (run from `site/`)
-`bun run build`; `python3 scripts/check-links.py dist`; `node scripts/check-lesson-quizzes.mjs`; `node scripts/check-account.mjs`;
-`node scripts/check-reading-audio.mjs`; `node scripts/check-chat-suggest.mjs`. For UI work drive the page with Playwright
+`bun run build`; `python3 scripts/check-links.py dist`; `node scripts/check-lesson-quizzes.ts`; `node scripts/check-account.ts`;
+`node scripts/check-reading-audio.ts`; `node scripts/check-chat-suggest.ts`. For UI work drive the page with Playwright
 (`/opt/node22/lib/node_modules/playwright`, Chrome at `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`; serve `dist` with
 `python3 scripts/serve-dist.py 8766`, base path `/rust-game-hacking-book/`; the sandbox blocks CDNs, so ignore mermaid fetch errors).
 Check 375 and 1280 pixels, no horizontal overflow, no page errors.
@@ -241,7 +241,7 @@ Check 375 and 1280 pixels, no horizontal overflow, no page errors.
 
 **Sign-in (Google/Discord/GitHub) is built and wired in but inert until configured.** (Older note follows.) Files:
 `site/src/components/AccountControls.astro`, `site/src/scripts/account.js` (no library; Supabase over fetch;
-merge logic checked by `node site/scripts/check-account.mjs`), `site/src/data/account-config.json` (empty =
+merge logic checked by `node site/scripts/check-account.ts`), `site/src/data/account-config.json` (empty =
 renders nothing), `ACCOUNT_SETUP.md` (the owner's one-time Supabase steps and SQL). To finish: (1) the owner
 creates the Supabase project and fills the config; (2) add `import AccountControls ...` and `<AccountControls />`
 right after `<AudioControls />` in `site/src/components/ReaderTools.astro` and
@@ -279,7 +279,7 @@ tool (31 remain after T12, from 38; list them by grepping for lessons without `<
 8. More CC0 images and short optional GIFs; every asset needs provenance in `CREDITS.md`.
 
 **Publishing hazards learned the hard way:**
-- `node scripts/publish-pages.mjs` from a machine without Chrome and CDN access publishes pages with
+- `node scripts/publish-pages.ts` from a machine without Chrome and CDN access publishes pages with
   every diagram undrawn and without the 269 reader SVGs. The cache that prevents this is
   `site/node_modules/.cache/academy-diagrams/<loader-hash>/<diagram-hash>.svg`. Refill it from the
   published pages (`<pre data-diagram="HASH" data-processed="true">SVG</pre>`) before publishing; the
@@ -288,9 +288,9 @@ tool (31 remain after T12, from 38; list them by grepping for lessons without `<
 - Never `git checkout src/data` to undo work: it silently discards unrelated uncommitted data fixes.
 - A cloud container is temporary: commit and push often. The Pages domain cannot be fetched from the
   sandbox, so verify a publish through `git show origin/gh-pages:<path>` and ask the owner to look.
-- Cheap checks: `cd site && bun run build`, `node scripts/check-lesson-quizzes.mjs`,
-  `python3 scripts/check-links.py dist`, `node scripts/check-chat-suggest.mjs`,
-  `node scripts/check-reading-audio.mjs`, `node scripts/quiz-balance.mjs <pool.json>`.
+- Cheap checks: `cd site && bun run build`, `node scripts/check-lesson-quizzes.ts`,
+  `python3 scripts/check-links.py dist`, `node scripts/check-chat-suggest.ts`,
+  `node scripts/check-reading-audio.ts`, `node scripts/quiz-balance.ts <pool.json>`.
 
 ## Latest user requests — 2026-10-05
 
@@ -383,8 +383,8 @@ Chapter marking remains on Contents, automatic completion uses deeper checks,
 and optional completion sounds respect the saved effects preference.
 
 **Quiz pools (done 2026-10-06):** all 147 pages now have their own pool of at least three times
-the batch size (five-to-ten per batch), with answer lengths balanced by `site/scripts/quiz-balance.mjs`,
-which `check-lesson-quizzes.mjs` enforces. Do not restore chapter-wide borrowing.
+the batch size (five-to-ten per batch), with answer lengths balanced by `site/scripts/quiz-balance.ts`,
+which `check-lesson-quizzes.ts` enforces. Do not restore chapter-wide borrowing.
 T8 adds four already explained ASCII snippets (18 total), smaller desktop
 controls, clearer untyped code, and a fix for doubled blank rows. It is
 published and confirmed live: source `3a484fe`, Pages `4059943`. See
@@ -405,12 +405,12 @@ BOOK_REVISION_PROGRESS.md for executed checks and publication receipts.
 ## 1. Ground rules
 
 - **Branches.** Source is `codex/book-revision` on `origin` (`MustCodeAl/rust-game-hacking-book`). The live
-  site is `gh-pages`, written only by `cd site && node scripts/publish-pages.mjs` (it needs a clean tree and
+  site is `gh-pages`, written only by `cd site && node scripts/publish-pages.ts` (it needs a clean tree and
   builds from the commit). **Publishing is allowed, under the "Publishing" rule below.**
   Never commit to `master`. Do not switch branches in the main checkout
   (`/Users/notlaggy/Documents/GitFolder/gamehackingacademy.github.io`, on `gh-pages` with many untracked files).
 - **Publishing.** After a task is built, link-checked, looked at in a browser, committed, and pushed to
-  `codex/book-revision`, publish it: `cd site && node scripts/publish-pages.mjs` (from a clean tree; it refuses
+  `codex/book-revision`, publish it: `cd site && node scripts/publish-pages.ts` (from a clean tree; it refuses
   otherwise, so commit first and keep unfinished files out of `site/`). Publish only work that is finished and
   verified; never publish a build that fails, has broken links, or has a half-done scene wired in. Never
   force-push `gh-pages`. GitHub Pages takes a few minutes: afterwards fetch a changed page and a new script or
@@ -434,9 +434,9 @@ BOOK_REVISION_PROGRESS.md for executed checks and publication receipts.
 npm run build                                   # about 15 s; must exit 0
 python3 scripts/check-links.py dist             # must print "0 broken"
 python3 scripts/serve-dist.py 8766              # then open http://127.0.0.1:8766/rust-game-hacking-book/
-node scripts/scene-png.mjs <outdir> <scene>...  # a still of every step of a scene (no browser), then open outdir/png/<scene>.png
+node scripts/scene-png.ts <outdir> <scene>...  # a still of every step of a scene (no browser), then open outdir/png/<scene>.png
 python3 scripts/swap-flow.py 5/01:vertex-to-screen   # replace a lesson's old AnimatedFlow with <Scene name="...">
-node scripts/check-chat-suggest.mjs             # 15 checks for the chat's Tab completion; must pass
+node scripts/check-chat-suggest.ts             # 15 checks for the chat's Tab completion; must pass
 ```
 
 Measure scroll smoothness on a long lesson before calling site changes done (the site exists to be fast).
@@ -462,7 +462,7 @@ published**): four draft scenes, three helper scripts, a fix that moves the arro
 1. Wait for / check the live site: `scripts/speedtype.js` and `scripts/pager.js` return 200; a lesson shows the
    typing button and the animations.
 2. **Listening edition and print.** `site/src/lib/reader-text.mjs` special-cases `figure[data-animated-flow]`
-   (reads its stage text) and `write-reader-editions.mjs` counts only those as "explained visuals". Scenes
+   (reads its stage text) and `write-reader-editions.ts` counts only those as "explained visuals". Scenes
    (`figure[data-scene]`) are not handled. Open `/read/<chapter>/<lesson>/` for a lesson with a scene (e.g. 4.9)
    and the print view; make sure the scene's alt text and written steps (`p.scene__alt`, `details.scene__steps li`)
    are read exactly once, the controls are skipped, and the visual count includes scenes.
@@ -472,7 +472,7 @@ published**): four draft scenes, three helper scripts, a fix that moves the arro
 
 ### T2. Wire the four drafted scenes
 For each of `stack-vm-eval`, `page-table-walk`, `lda-step`, `encode-roundtrip-memory`:
-`node scripts/scene-png.mjs /tmp/out <name>`, open the PNG, fix overlapping or clipped labels and parts that
+`node scripts/scene-png.ts /tmp/out <name>`, open the PNG, fix overlapping or clipped labels and parts that
 start off screen, then `python3 scripts/swap-flow.py 12/07:stack-vm-eval 11/07:page-table-walk 14/11:lda-step 13/04:encode-roundtrip-memory`,
 rebuild, and check each on the real page. Every number on screen must match the lesson (the old diagram's
 numbers are in the MDX you are replacing; keep them).
@@ -613,13 +613,13 @@ anti-debug), 8.9 (Source). Outline (adjust after drafting):
 Optional offline lab in `rust-labs` (a detector over hand-written input traces); compile-checks only.
 
 ### T7. Housekeeping whenever lessons are added
-- `site/scripts/write-reader-editions.mjs` expects exactly 147 lessons after T5 and T6; update this guard whenever more are added.
+- `site/scripts/write-reader-editions.ts` expects exactly 147 lessons after T5 and T6; update this guard whenever more are added.
 - Search for "137" in `CLAUDE.md`, `BOOK_REVISION_PROGRESS.md`, `site/src/content/docs/*.mdx`; regenerate
   `docs.json` with `node scripts/write-docs-json.mjs`; `lesson-index.mjs` throws on any mismatch between
   `chapter`, `sidebar.order`, and `sidebar.label`, or on a gap.
 - Plain "Lesson N.M" mentions become links automatically; check each label equals the target's `chapter`.
 - Update `CLAUDE.md`, `BOOK_REVISION_PROGRESS.md`, the kit README, and `updates.mdx`.
-- Final checks: build, `check-links.py`, `check-chat-suggest.mjs`, a phone-width scan (no horizontal scroll at 320
+- Final checks: build, `check-links.py`, `check-chat-suggest.ts`, a phone-width scan (no horizontal scroll at 320
   and 375 px), and a look at one scene and one typing practice in light and dark themes.
 
 ### T8. Optional polish
@@ -654,7 +654,7 @@ Build with `src/lib/scene/kit.mjs`: `rect(id,x,y,w,h,{role,look,r})`, `cell(id,x
 then `show()` it; the opacity of a `strip` belongs to the whole row; nothing may start off the picture (the SVG shows
 overflow); use `w`/`h` that fit the text (`size` is in SVG units, about 12 to 16); each `cue` is one written step
 shown under the picture and in the page's "Read the steps" list; a scene name may appear once per page; always view
-`scene-png.mjs` stills before wiring, then check the real page.
+`scene-png.ts` stills before wiring, then check the real page.
 
 ## Appendix A. The CowAntiCheat plugin (user-pasted source), in plain words
 

@@ -36,7 +36,7 @@ you set it up.
    - GitHub: GitHub → Settings → Developer settings → OAuth Apps → New OAuth App.
    - Discord: Discord Developer Portal → Applications → OAuth2 (add the redirect, copy ID and secret).
 5. **Edit `site/src/data/account-config.json`**: set `supabaseUrl`, `anonKey`, and keep only the
-   providers you enabled in `providers`. Commit, then publish (`cd site && node scripts/publish-pages.mjs`).
+   providers you enabled in `providers`. Commit, then publish (`cd site && node scripts/publish-pages.ts`).
    After publishing, an **Account** section appears next to **Reading sound** in the reader panel.
 
 ## What is stored
@@ -60,11 +60,11 @@ delete their row (or delete the user in the Supabase dashboard; the row is remov
   latest reading position is kept, rather than a full sequence of visited pages.
 - Tokens come back in the URL fragment after the provider redirect and are removed from the address bar
   immediately; the session is kept in the browser's `localStorage` (`gha-account-session`).
-- The merge logic (`mergeProgress` in `account.js`) is covered by `node site/scripts/check-account.mjs`.
+- The merge logic (`mergeProgress` in `account.js`) is covered by `node site/scripts/check-account.ts`.
 
 ## Testing without a real project
 
-`site/scripts/check-account.mjs` checks existing progress, legacy comment IDs, conflict/deletion
+`site/scripts/check-account.ts` checks existing progress, legacy comment IDs, conflict/deletion
 handling, snapshot/application, and 512 three-device merge cases. Chromium checks exercise Notes
 and a stand-in account transport, including delayed requests and sign-out (see
 BOOK_REVISION_PROGRESS.md, T39). A configured external project and real provider login still need

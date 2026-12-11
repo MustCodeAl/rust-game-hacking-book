@@ -59,4 +59,4 @@ The original worked recordings remain available for printing and listening pictu
 | `world-to-screen` | `pages/5/09` | Existing teaching explorer |
 | `xor-rotate-roundtrip` | `pages/3/06` | New CodeTrace |
 
-Repeat: serve the built site, then run `node scripts/check-scene-browser.mjs` with `PLAYWRIGHT_PATH`, `CHROME_PATH` and `BOOK_BASE_URL` for your machine. Model/region checks: `node scripts/check-scene-explorers.mjs`. Native Safari, physical touch and screen-reader speech are not covered.
+Repeat: serve the built site, then run `node scripts/check-scene-browser.ts` with `PLAYWRIGHT_PATH`, `CHROME_PATH` and `BOOK_BASE_URL` for your machine. Model/region checks: `node scripts/check-scene-explorers.ts`. Native Safari, physical touch and screen-reader speech are not covered.

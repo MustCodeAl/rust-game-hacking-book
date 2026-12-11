@@ -57,7 +57,7 @@ Thus the source inspected here corresponds to the local `gh-pages` publication. 
 
 There were already unrelated changes in `site/src/plugins/satteri-academy.mjs` and `site/src/styles/reader.css`, plus untracked local agent configuration. Preserve them.
 
-Publishing is a separate, explicitly authorized step. In particular, `site/scripts/publish-pages.mjs` creates commits/worktrees and can push; **even its `--dry-run` creates a local commit**. Neither publishing mode is a harmless validation command. The README and Actions workflow describe another deployment route, so verify the intended route rather than assuming it.
+Publishing is a separate, explicitly authorized step. In particular, `site/scripts/publish-pages.ts` creates commits/worktrees and can push; **even its `--dry-run` creates a local commit**. Neither publishing mode is a harmless validation command. The README and Actions workflow describe another deployment route, so verify the intended route rather than assuming it.
 
 ## 3. Research basis: what to learn from the original
 

@@ -314,7 +314,7 @@ explanations use the information role; code-panel framing uses processing.
 Decorative gradients can become solid without removing diagram axes or grids.
 
 Every lesson has a `/read/<historical-folder>/<historical-file>/` listening
-edition. The build draws diagrams first, then `write-reader-editions.mjs`
+edition. The build draws diagrams first, then `write-reader-editions.ts`
 publishes a static adapted article and TXT file, using the same text module as
 browser speech and exports. Narration uses authored code comments, explicit
 walkthrough steps, labelled memory cells, graph connections, table headers,
@@ -438,7 +438,7 @@ live site loses them (publishing replaces every file).
   Resume, so Pause cancels such a passage instead (the `started` flag) and Resume
   speaks it again. Test the player against the real engine, not a mock: the
   in-app browser has voices.
-- **Context7 chat button.** `scripts/add-context7-widget.mjs` runs last in the
+- **Context7 chat button.** `scripts/add-context7-widget.ts` runs last in the
   build and puts `public/scripts/chat-widget.js` before `</body>` on every page,
   including the listening editions and the print book. The loader creates the
   owner's tag (`https://context7.com/widget.js`, `data-library`), not
@@ -474,7 +474,7 @@ live site loses them (publishing replaces every file).
   button inside the box takes the grey one on touch. When no question starts like
   the text, the word being typed is finished from the book's terms. Nothing is
   requested from context7.com for this, and nothing at all with the chat off. The
-  matching is plain functions, checked by `node scripts/check-chat-suggest.mjs`
+  matching is plain functions, checked by `node scripts/check-chat-suggest.ts`
   (`bun run check:chat`); the grey text itself needs a real click into the box
   to test, because a hidden pane never focuses it.
 - **Chapter colour on lesson pages.** `overrides/Head.astro` sets
@@ -504,7 +504,7 @@ Whenever lessons are renumbered:
   own, but they are text: nothing checks them. Check that each `[Lesson N.M](/pages/…)`
   label equals the target lesson's `chapter`, and read each plain mention against the
   lesson's title.
-- The listening build counts lessons: `scripts/write-reader-editions.mjs` expects
+- The listening build counts lessons: `scripts/write-reader-editions.ts` expects
   exactly 147.
 - `rust-labs/src/bin/npc_brain_lab.rs` names its lessons in a comment (4.12 and 4.13),
   and `site/public/rust-labs/` holds the synced copy.
@@ -533,7 +533,7 @@ bar is always shown; and the listening dock is compact in landscape.
 New original artwork is in `site/public/assets/images/original/`; its CC0
 dedication and reproducible generators are listed in `assets/images/CREDITS.md`.
 Keep the tiny sprites and concept pictures at their authored size, bounded by
-the article width. `scene-png.mjs` embeds local sprite images when drawing
+the article width. `scene-png.ts` embeds local sprite images when drawing
 contact sheets, so those reviews show the actual assets.
 
 `MotionPicture` starts with a still and offers Play/Pause for a small original
@@ -560,13 +560,13 @@ for the "Follow my device" motion setting and not for reduced motion.
   `group`, `timeline`); `seq.mjs` adds lifelines and messages, `bits.mjs` a 32-bit row.
   `timeline(actors).at(t).move(id, x, y).role(id, 'state')…` says what happens when; each
   `tl.cue(t, words)` is one written step. Use the lesson's own numbers and derive them on screen.
-- Always look at a scene before wiring it in: `node scripts/scene-png.mjs <dir> <name>` draws one
-  still per step (no browser); `scripts/scene-sheet.mjs` does the same with the site's styles.
+- Always look at a scene before wiring it in: `node scripts/scene-png.ts <dir> <name>` draws one
+  still per step (no browser); `scripts/scene-sheet.ts` does the same with the site's styles.
   Check for overlapping labels, text running off the edge, and parts that start off screen.
 - Add `<Scene name="…" />` and import `Scene` from `components/Scene.astro`. A scene name may appear
   once per page (its id is `scene-<name>`).
 - The obsolete step-through component, stylesheet, runtime, and reader special
-  cases are removed. `check-reader-scenes.mjs` verifies all current scene
+  cases are removed. `check-reader-scenes.ts` verifies all current scene
   pictures in both reader variants and the complete explanations in print.
 - Make the final frame useful as a static picture. Retain labelled completed or
   released states where fading everything out would leave an empty diagram.
@@ -625,7 +625,7 @@ fingerprint and rejects unknown/duplicate IDs.
 Current checkpoint (8 October 2026): all 155 lessons have concept-focused pools
 of at least three times their batch size, with 3,226 questions in total. Questions
 test the taught idea in new situations, rather than recall of page-specific
-code or names. Run `node scripts/check-lesson-quizzes.mjs` after building; it
+code or names. Run `node scripts/check-lesson-quizzes.ts` after building; it
 checks coverage, distinct questions and balanced answer lengths. Historical
 137/147-lesson counts elsewhere in this file describe earlier editions.
 
