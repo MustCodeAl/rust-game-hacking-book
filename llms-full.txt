@@ -2952,6 +2952,29 @@ addresses and machine-code examples stay consistent. For another game build,
 inspect its executable and choose the matching target instead of copying this
 choice blindly.
 
+## The command line in five moves
+
+Every `cd` and `cargo` line in this book runs in a **terminal**, a window where you type a command, press Enter, and read the text the program prints back. The program that reads your typing is the **shell**. The shell used here is **PowerShell**, which ships with Windows. Open it from the Start menu by typing `PowerShell`.
+
+One idea explains most command-line confusion: the shell always stands in exactly one folder, its **current directory**, and the prompt names it. A path written without a drive letter is looked up from that folder, not from anywhere else. Suppose you cloned the course repository to `C:\course`. The prompt then reads `PS C:\course>`, and the folder `windows-labs` inside it is one step down:
+
+| You type | The shell now stands in | Why |
+| --- | --- | --- |
+| `cd windows-labs` | `C:\course\windows-labs` | `cd` is short for `Set-Location`. A name with no drive letter is a **relative path**, so it is joined onto `C:\course`. |
+| `cd ..` | `C:\course` | `..` always means the parent folder, one step up. |
+| `cd C:\Users\Player` | `C:\Users\Player` | A path that starts with a drive letter is **absolute**. It ignores the current folder entirely. |
+
+Five moves cover nearly everything the labs ask of you ([Microsoft documents the aliases used here](https://learn.microsoft.com/powershell/scripting/learn/shell/using-aliases)):
+
+1. `pwd` prints the current directory, so you can check where you are before you run anything.
+2. `dir` lists what is in it. Inside `windows-labs` you should see `Cargo.toml`, the file that marks a Cargo project.
+3. `cd` moves, as in the table above.
+4. Press Tab to finish a name. Type `cd win`, press Tab, and PowerShell completes it to `cd windows-labs`. Tab also completes command names, parameter names, and file paths, and when it finds nothing to complete, the name you are typing probably does not exist in this folder ([how Tab completion works](https://learn.microsoft.com/powershell/scripting/learn/shell/tab-completion)).
+5. `>` sends a command's output into a file instead of the screen. `dir > listing.txt` creates `listing.txt`, replacing any earlier copy, and `type listing.txt` prints it back. `>>` appends instead of replacing ([about_Redirection](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_redirection)).
+
+This matters for Cargo because Cargo looks for `Cargo.toml` in the current directory and then in each parent directory ([Cargo's manifest options](https://doc.rust-lang.org/cargo/commands/cargo-update.html)). Run `cargo check` from `C:\course` and it finds no `Cargo.toml` at `C:\course` or above it, so it stops with an error. Run `cd windows-labs` first and the same command finds the file one step down. When a lesson says "from the repository root", it means the shell must stand in that folder before you type the command.
+
+
 ## Get and check the course code
 
 The complete Windows workspace is in
@@ -4759,6 +4782,17 @@ mov eax, ebx       ; copy ebx into eax
 ```
 
 Other tools may display AT&T syntax with a different order and punctuation. Pick one syntax while learning so the notation does not hide the idea.
+
+An **instruction set architecture** (ISA) is the list of instructions a processor family understands, together with how each one is encoded as bytes. x86 and ARM are two ISAs: a program built for one cannot run on the other, and the same bytes decode as different instructions.
+
+The two also differ in how their instructions are built, and the difference changes how you read bytes:
+
+- **x86 instructions vary in length.** The function in [Lesson 2.6](/pages/2/05/) starts with `55` (`push ebp`, 1 byte), `8B EC` (`mov ebp, esp`, 2 bytes), `83 EC 10` (`sub esp, 0x10`, 3 bytes), and is called by `E8 DB 00 00 00` (`call`, 5 bytes). Nothing in a byte run says where the next instruction begins, so a disassembler must start from a known instruction and add each length in turn. Start one byte late and it can decode a different, equally valid sequence.
+- **64-bit ARM (A64) instructions are all 32 bits wide**, which is 4 bytes ([Arm's A64 overview](https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/the-a64-isa-and-compilers)). The instruction after the one at `0x1000` is at `0x1004`, and a decoder can begin at any multiple of 4.
+- **ARM is a load/store design.** Arithmetic works only on registers, and memory is reached through separate load and store instructions. Adding a register to a value in memory takes three ARM instructions (load, add, store) where x86 can do it in one.
+
+These two styles are often called **CISC** (complex instruction set computer) and **RISC** (reduced instruction set computer). The labels are loose today, but the practical rule is firm: a byte signature, offset, or hook written for the x86 build of a game matches nothing in an ARM build. The firmware lab in [Lesson 13.5](/pages/14/12/) targets a different ARM family, the Armv7-M Cortex-M3 core, which has its own instruction encodings, so its bytes need a third decoder.
+
 
 ## Read the whole disassembly row
 
@@ -32187,6 +32221,37 @@ make it wait indefinitely.
 
 TCP reliability ends at delivering an ordered byte stream to the receiving socket. It does not prove the application parsed a complete message, accepted the request, saved the state, or sent a meaningful reply. The application must provide those guarantees. An acknowledgment can report acceptance, a request ID can identify a repeated request, and a timeout can tell the client when to stop waiting. Decide whether a retry repeats the same request or starts a new one before implementing it.
 
+### How a TCP connection opens and counts bytes
+
+TCP can promise an ordered stream because it numbers every byte. A new connection starts with the **three-way handshake**: three small packets that carry no game data and exist so each side can announce the number where its own count begins. [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) describes the exchange, and its original reason for it is to keep an old duplicate connection request from being mistaken for a new one.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C->>S: SYN, sequence 1000
+    S->>C: SYN and ACK, sequence 5000, acknowledges 1001
+    C->>S: ACK, acknowledges 5001
+    C->>S: 6 data bytes, numbered 1001 to 1006
+    S->>C: ACK, acknowledges 1007
+    C->>S: 7 data bytes, numbered 1007 to 1013
+    S->>C: ACK, acknowledges 1014
+```
+
+Every number in the diagram follows from two rules:
+
+- A **sequence number** names the position of a byte in one direction of the stream. The client picks 1000 to start and the server picks 5000. The SYN flag itself uses up one number, so the client's first data byte is 1001.
+- An **acknowledgment number** names the next byte the receiver is waiting for. The server's reply to a SYN at 1000 acknowledges 1000 + 1 = 1001, and the client's reply to a SYN at 5000 acknowledges 5000 + 1 = 5001.
+
+After that the client sends the two messages from the example above. The first is 4 + 2 = 6 bytes, so it occupies numbers 1001 to 1006 and the server acknowledges 1006 + 1 = 1007. The second is 4 + 3 = 7 bytes, so it occupies 1007 to 1013 and is acknowledged with 1013 + 1 = 1014. Because an acknowledgment names the next byte the receiver expects, it also says that every earlier byte has arrived. If the packet carrying bytes 1004 to 1006 is lost, the server keeps answering 1004, holds back every later byte, and hands nothing past the gap to `read` until the missing bytes are sent again. That hold-back is what keeps the stream ordered.
+
+Three consequences matter when you read game traffic:
+
+- The operating system performs the handshake inside the `connect` call, before the game's own code sends a byte. In a capture of a new connection, the first three rows are these packets, with the SYN and ACK flags set and no payload. The first game bytes appear in the fourth row.
+- It is a different step from the application handshake in [Lesson 9.3](/pages/6/02/), where a game client and server agree on a protocol version. The TCP handshake always comes first.
+- UDP has no handshake, so the first datagram can already carry game data.
+
+
 ## Byte order is part of the protocol
 
 The same integer has more than one possible byte order. Decimal `258` is
@@ -36952,11 +37017,13 @@ inside that view? Accessor 1 needs 0 + 36 = 36 bytes and its view is 36 long, so
 file that claims `count` 1,000,000 for the same view needs 1,000,000 × 12 = 12,000,000
 bytes, and must be rejected before anything is allocated or read.
 
-The rest of a model hangs off the same pattern: **materials** (colours, textures, and
-whether the surface is opaque, cut out, or blended, as Lesson 7.2 explained), **skins**
-(the skeleton, with the bone indices and weights of Lesson 7.6), **animations** (lists of
-times and values for a node's translation, rotation, or scale, played with the
-interpolation of Lesson 4.4), and free-form **extras** where a game can store its own data.
+The rest of a model hangs off the same pattern:
+
+- **materials** hold colours, textures, and whether the surface is opaque, cut out, or blended, as Lesson 7.2 explained;
+- **skins** hold the skeleton, with the bone indices and weights of Lesson 7.6;
+- **animations** hold lists of times and values for a node's translation, rotation, or scale, played with the interpolation of Lesson 4.4;
+- **extras** are free-form fields where a game can store its own data.
+
 A scene viewer is a tool that does nothing but load such a file and show it, which is the
 quickest way to see what a model contains.
 
@@ -38615,6 +38682,22 @@ The nonce, a number used only once per message under one key, is not a password 
 
 <MarginNote kind="brief">Store the nonce beside the ciphertext, but keep the key separate and avoid reusing a nonce with that key.</MarginNote>
 
+### Why the nonce must not repeat
+
+A **block cipher** such as AES scrambles one fixed-size block under a key (16 bytes for AES), and the same block under the same key always gives the same result. A **mode** is the rule for applying that block function to a longer message. The simplest mode, **ECB**, encrypts every block on its own, so equal plaintext blocks become equal ciphertext blocks, a property [NIST's block-cipher mode guidance](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-38a.pdf) warns about. Take 64 bytes of save data that are all zero, such as an empty inventory. That is 64 ÷ 16 = 4 blocks, all identical, so the ciphertext is one 16-byte block repeated 4 times. Nobody needs the key to see that: the repetition shows that the plaintext repeated too, and where the repeats begin and end outlines the file's layout.
+
+| Block | Plaintext | ECB ciphertext | Ciphertext with a per-block counter |
+|---|---|---|---|
+| 1 | 16 zero bytes | X | P |
+| 2 | 16 zero bytes | X | Q |
+| 3 | 16 zero bytes | X | R |
+| 4 | 16 zero bytes | X | S |
+
+Better modes feed something different into every block. **CBC** XORs each plaintext block with the previous ciphertext block first, and starts from a random value called the **IV** (initialization vector). The lab's XChaCha20 never encrypts your data directly. It turns the key, the nonce, and a counter that rises with each 64-byte block into a long **keystream**, then XORs the keystream onto the plaintext ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439.html) defines the construction). Block 1 and block 2 use different counter values, so they get different keystream bytes, which is why the last column has four different values.
+
+That design is also why a nonce must not repeat under one key. Suppose one keystream byte, `0x5C`, is used for two different messages. The plaintext bytes `0x41` and `0x42` (the letters A and B) encrypt to `0x41 ^ 0x5C = 0x1D` and `0x42 ^ 0x5C = 0x1E`. An observer who XORs the two ciphertext bytes gets `0x1D ^ 0x1E = 0x03`, and that equals `0x41 ^ 0x42 = 0x03`: the keystream cancelled out, and the key was never needed. If the observer also knows one of the plaintext bytes, for example `0x41` from an old save, then `0x03 ^ 0x41 = 0x42` reveals the other. The same cancellation runs across every byte of both messages. The lab therefore draws a fresh random 24-byte nonce for every `seal` call.
+
+
 ## Associated data protects context
 
 Some information should remain readable but must not be silently swapped. The lab authenticates this context:
@@ -38763,6 +38846,11 @@ them in about a third of a second. That is why encryption keys are random 128- o
 256-bit values rather than passwords, and why a password that must protect a key
 is first run through a deliberately slow key-derivation function, so each guess
 costs the attacker real time.
+
+People also pick words, not random strings, which makes real guessing cheaper than the count above. A **dictionary attack** tries a list of likely passwords first. If a leaked list of 1,000,000 common passwords holds the answer, the attacker needs at most 1,000,000 guesses instead of 308,915,776, which is about 309 times fewer and, at a billion guesses per second, finishes in 1,000,000 ÷ 10⁹ = 0.001 seconds.
+
+A server that stores only `SHA-256(password)` has a second weakness: two accounts with the same password store the same value, so an attacker can hash the whole list once and look up every account in it. The fix is a **salt**, a random value generated for each account, stored beside its hash, and mixed into the input. Now the same password gives a different stored value on every account, and the attacker must redo the work for each one. With 1,000,000 accounts and a 1,000,000-word list, that is 1,000,000 × 1,000,000 = 10¹² hashes instead of 1,000,000. A salt does not make a single guess slower, so a password store also uses a deliberately slow hash. Suppose one guess costs 0.1 seconds: 10¹² × 0.1 = 10¹¹ seconds, which is 10¹¹ ÷ 31,536,000 ≈ 3,170 years of one machine's work. The [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) names Argon2id first, then scrypt, with bcrypt kept for legacy systems, and requires a unique salt for every password. A fast general-purpose hash such as SHA-256 alone is the wrong tool for this job.
+
 
 Think of a key as having a lifecycle rather than merely a location:
 
@@ -41814,7 +41902,13 @@ own the mappings and must not treat a snapshot entry as permission to unload one
 
 ## Search order is a compatibility and security boundary
 
-When code supplies only a DLL name instead of a full path, Windows follows documented resolution rules. Those rules depend on factors such as packaged-app identity, **API sets** (virtual DLL names that Windows redirects to whichever real DLL implements them on that build), side-by-side manifests, already loaded modules, the **KnownDLLs** list (a fixed set of core system DLLs, recorded in the registry, that Windows always loads from the trusted system directory instead of searching for them), **safe DLL search mode** (a per-process setting that moves the current working directory later in the search order, so a file planted there is less likely to be picked over the real system DLL), the executable directory, system directories, and configured search paths.
+When code supplies only a DLL name instead of a full path, Windows follows documented resolution rules. The rules combine these pieces, listed in the order Windows applies them:
+
+- Redirection comes first: side-by-side manifests, packaged-app identity, and **API sets**, which are virtual DLL names that Windows redirects to whichever real DLL implements them on that build.
+- A module with that name that is already loaded is reused.
+- A name on the **KnownDLLs** list is loaded from the trusted system directory with no search at all. The list is a fixed set of core system DLLs recorded in the registry.
+- Any other name is searched for in folders: the executable's directory, the system directories, and any configured search paths.
+- **Safe DLL search mode** is a per-process setting that decides how late the current working directory joins that search. Late means a file planted there is less likely to be picked over the real system DLL.
 
 Do not reduce that to “Windows always checks this one folder first.” The precise order depends on how the load was requested and the Windows environment.
 
@@ -52463,6 +52557,20 @@ If you discover a defect in an authorized test, preserve a minimal
 reproduction and report it through the owner's stated process. Share only
 the data needed to explain the problem. A reliable fix, bounded evidence,
 and a clear permission boundary complete the engineering work.
+
+### What a useful report contains
+
+A report the owner can act on answers five questions:
+
+1. **What is affected?** Name the product, its version, and the build, as [Lesson 10.9](/pages/10/02/) does for evidence, so the owner can find the same code.
+2. **What happens, and what should happen instead?** One sentence for each.
+3. **How do I reproduce it?** Numbered steps on a clean install, using the least data that shows the problem.
+4. **What could someone gain, and what limits it?** State the honest impact, including conditions such as needing local access or another player's cooperation. Inflated impact costs the report its credibility.
+5. **What did you not do?** Say that you stayed inside the written scope and touched no other player's data.
+
+Send it to the owner's stated security contact. Many organizations also run a **bug bounty program**: a published offer to receive reports under written scope and rules, sometimes with payment. The scope is the permission, so testing outside it is outside the permission, however good the reason. Keep the details private until the owner has had time to fix the flaw, because publishing early hands every attacker and cheater the method before a patch exists. That practice is called **coordinated disclosure**, and how long to wait is for the owner and the reporter to agree, because no single number fits every case.
+
+When the flaw sits in shared software such as an engine, a library, or a driver, it may receive a **CVE identifier**, a shared name so that everyone discussing one flaw means the same one. Log4Shell, a flaw in the Java logging library Log4j, is CVE-2021-44228. An ID has the form `CVE-year-number`, where the year is when the ID was assigned or when the flaw became public, whichever came first, and the number has four or more digits ([CVE Program](https://www.cve.org/ResourcesSupport/FAQs)). A **CVE Numbering Authority** (CNA) is an organization authorized to assign IDs within a scope it publishes. The ID names the flaw. It does not say how severe the flaw is or that a fix exists.
 
 ---
 ## Glossary

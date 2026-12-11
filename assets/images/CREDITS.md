@@ -6,10 +6,10 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 | Files in `original/` | Purpose | Reproducible source |
 |---|---|---|
-| `path-hero.png`, `path-chest.png`, `path-wall.png`, `path-floor.png` | The path search's start, destination, obstacle, and tile surface | `site/scripts/make-path-sprites.mjs` |
-| `grid-layers.svg`, `grid-layers.png` | A three-column, two-row map and its separate visibility state | `site/scripts/make-concept-art.mjs` |
-| `npc-view-cone.svg`, `npc-view-cone.png` | The guard's range, facing direction, and view cone | `site/scripts/make-concept-art.mjs` |
-| `los-samples.svg`, `los-samples.png` | The worked guard-to-target vector and line-of-sight samples | `site/scripts/make-concept-art.mjs` |
+| `path-hero.png`, `path-chest.png`, `path-wall.png`, `path-floor.png` | The path search's start, destination, obstacle, and tile surface | `site/scripts/make-path-sprites.ts` |
+| `grid-layers.svg`, `grid-layers.png` | A three-column, two-row map and its separate visibility state | `site/scripts/make-concept-art.ts` |
+| `npc-view-cone.svg`, `npc-view-cone.png` | The guard's range, facing direction, and view cone | `site/scripts/make-concept-art.ts` |
+| `los-samples.svg`, `los-samples.png` | The worked guard-to-target vector and line-of-sight samples | `site/scripts/make-concept-art.ts` |
 | `input-edge.gif`, `input-edge-still.png` | A held input and the fresh press that changes a lamp | `site/scripts/make-edge-gif.py` |
 | `utf8-bytes.svg` | The word café as four characters and five UTF-8 bytes | hand-written SVG in this directory |
 | `record-stride.svg` | Records one stride apart and a field offset inside one | hand-written SVG in this directory |
@@ -38,7 +38,7 @@ the still picture and speak the surrounding explanation.
 
 ## Handoff coverage figures — 7 October 2026
 
-These 45 original geometric figures are dedicated to CC0 1.0. Regenerate with `site/scripts/make-handoff-art.mjs`; descriptions and lesson placement are recorded in `site/src/data/handoff-figures.json`.
+These 45 original geometric figures are dedicated to CC0 1.0. Regenerate with `site/scripts/make-handoff-art.ts`; descriptions and lesson placement are recorded in `site/src/data/handoff-figures.json`.
 
 | File in `original/` | Teaching purpose |
 |---|---|

@@ -58,6 +58,26 @@ stream supplies incoming bytes and max_size is the caller’s permitted payload 
 
 T C P reliability ends at delivering an ordered byte stream to the receiving socket. It does not prove the application parsed a complete message, accepted the request, saved the state, or sent a meaningful reply. The application must provide those guarantees. An acknowledgment can report acceptance, a request ID can identify a repeated request, and a timeout can tell the client when to stop waiting. Decide whether a retry repeats the same request or starts a new one before implementing it.
 
+Section: How a T C P connection opens and counts bytes.
+
+T C P can promise an ordered stream because it numbers every byte. A new connection starts with the three-way handshake: three small packets that carry no game data and exist so each side can announce the number where its own count begins. RFC 9293 describes the exchange, and its original reason for it is to keep an old duplicate connection request from being mistaken for a new one.
+
+Every number in the diagram follows from two rules:
+
+A sequence number names the position of a byte in one direction of the stream. The client picks 1000 to start and the server picks 5000. The SYN flag itself uses up one number, so the client’s first data byte is 1001.
+
+An acknowledgment number names the next byte the receiver is waiting for. The server’s reply to a SYN at 1000 acknowledges 1000 + 1 equals 1001, and the client’s reply to a SYN at 5000 acknowledges 5000 + 1 equals 5001.
+
+After that the client sends the two messages from the example above. The first is 4 + 2 equals 6 bytes, so it occupies numbers 1001 to 1006 and the server acknowledges 1006 + 1 equals 1007. The second is 4 + 3 equals 7 bytes, so it occupies 1007 to 1013 and is acknowledged with 1013 + 1 equals 1014. Because an acknowledgment names the next byte the receiver expects, it also says that every earlier byte has arrived. If the packet carrying bytes 1004 to 1006 is lost, the server keeps answering 1004, holds back every later byte, and hands nothing past the gap to read until the missing bytes are sent again. That hold-back is what keeps the stream ordered.
+
+Three consequences matter when you read game traffic:
+
+The operating system performs the handshake inside the connect call, before the game’s own code sends a byte. In a capture of a new connection, the first three rows are these packets, with the SYN and ACK flags set and no payload. The first game bytes appear in the fourth row.
+
+It is a different step from the application handshake in Lesson 9.3, where a game client and server agree on a protocol version. The T C P handshake always comes first.
+
+U D P, user datagram protocol, has no handshake, so the first datagram can already carry game data.
+
 Section: Byte order is part of the protocol.
 
 The same integer has more than one possible byte order. Decimal 258 is 1 times 256 + 2, so as a four-byte number it has one byte worth 256 (01), one byte worth 1 (02), and two zero bytes. Wesnoth, the open-source strategy game whose local server this chapter talks to, sends its four-byte frame length in big endian, which puts the byte worth the most first:
@@ -160,7 +180,7 @@ Section: Spend the latency budget where it matters.
 
 A toy server that runs 60 ticks per second (one tick is one simulation step) has about 16.7 milliseconds per step (1,000 divided by 60). That budget is distinct from network round-trip delay. Keep slow replay uploads and leaderboard work outside the movement path. Measure queue depth, bytes per player, and slow-tail latency before optimizing. Spatial indexes can reduce repeated full-world searches; smaller state deltas reduce bandwidth, while compression spends C P U time. Extra workers cannot repair an undefined ownership rule or an overloaded shared database.
 
-Section: U D P, user datagram protocol, is made of datagrams.
+Section: U D P is made of datagrams.
 
 U D P, the other common transport, sends datagrams: separate packets whose boundaries it preserves. It does not guarantee delivery, order, or uniqueness (one packet can arrive twice). Fast games often tolerate those tradeoffs for time-sensitive state.
 
