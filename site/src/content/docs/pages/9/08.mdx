@@ -101,6 +101,22 @@ The nonce, a number used only once per message under one key, is not a password 
 
 <MarginNote kind="brief">Store the nonce beside the ciphertext, but keep the key separate and avoid reusing a nonce with that key.</MarginNote>
 
+### Why the nonce must not repeat
+
+A **block cipher** such as AES scrambles one fixed-size block under a key (16 bytes for AES), and the same block under the same key always gives the same result. A **mode** is the rule for applying that block function to a longer message. The simplest mode, **ECB**, encrypts every block on its own, so equal plaintext blocks become equal ciphertext blocks, a property [NIST's block-cipher mode guidance](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-38a.pdf) warns about. Take 64 bytes of save data that are all zero, such as an empty inventory. That is 64 ÷ 16 = 4 blocks, all identical, so the ciphertext is one 16-byte block repeated 4 times. Nobody needs the key to see that: the repetition shows that the plaintext repeated too, and where the repeats begin and end outlines the file's layout.
+
+| Block | Plaintext | ECB ciphertext | Ciphertext with a per-block counter |
+|---|---|---|---|
+| 1 | 16 zero bytes | X | P |
+| 2 | 16 zero bytes | X | Q |
+| 3 | 16 zero bytes | X | R |
+| 4 | 16 zero bytes | X | S |
+
+Better modes feed something different into every block. **CBC** XORs each plaintext block with the previous ciphertext block first, and starts from a random value called the **IV** (initialization vector). The lab's XChaCha20 never encrypts your data directly. It turns the key, the nonce, and a counter that rises with each 64-byte block into a long **keystream**, then XORs the keystream onto the plaintext ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439.html) defines the construction). Block 1 and block 2 use different counter values, so they get different keystream bytes, which is why the last column has four different values.
+
+That design is also why a nonce must not repeat under one key. Suppose one keystream byte, `0x5C`, is used for two different messages. The plaintext bytes `0x41` and `0x42` (the letters A and B) encrypt to `0x41 ^ 0x5C = 0x1D` and `0x42 ^ 0x5C = 0x1E`. An observer who XORs the two ciphertext bytes gets `0x1D ^ 0x1E = 0x03`, and that equals `0x41 ^ 0x42 = 0x03`: the keystream cancelled out, and the key was never needed. If the observer also knows one of the plaintext bytes, for example `0x41` from an old save, then `0x03 ^ 0x41 = 0x42` reveals the other. The same cancellation runs across every byte of both messages. The lab therefore draws a fresh random 24-byte nonce for every `seal` call.
+
+
 ## Associated data protects context
 
 Some information should remain readable but must not be silently swapped. The lab authenticates this context:
@@ -249,6 +265,11 @@ them in about a third of a second. That is why encryption keys are random 128- o
 256-bit values rather than passwords, and why a password that must protect a key
 is first run through a deliberately slow key-derivation function, so each guess
 costs the attacker real time.
+
+People also pick words, not random strings, which makes real guessing cheaper than the count above. A **dictionary attack** tries a list of likely passwords first. If a leaked list of 1,000,000 common passwords holds the answer, the attacker needs at most 1,000,000 guesses instead of 308,915,776, which is about 309 times fewer and, at a billion guesses per second, finishes in 1,000,000 ÷ 10⁹ = 0.001 seconds.
+
+A server that stores only `SHA-256(password)` has a second weakness: two accounts with the same password store the same value, so an attacker can hash the whole list once and look up every account in it. The fix is a **salt**, a random value generated for each account, stored beside its hash, and mixed into the input. Now the same password gives a different stored value on every account, and the attacker must redo the work for each one. With 1,000,000 accounts and a 1,000,000-word list, that is 1,000,000 × 1,000,000 = 10¹² hashes instead of 1,000,000. A salt does not make a single guess slower, so a password store also uses a deliberately slow hash. Suppose one guess costs 0.1 seconds: 10¹² × 0.1 = 10¹¹ seconds, which is 10¹¹ ÷ 31,536,000 ≈ 3,170 years of one machine's work. The [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) names Argon2id first, then scrypt, with bcrypt kept for legacy systems, and requires a unique salt for every password. A fast general-purpose hash such as SHA-256 alone is the wrong tool for this job.
+
 
 Think of a key as having a lifecycle rather than merely a location:
 

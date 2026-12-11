@@ -162,6 +162,37 @@ make it wait indefinitely.
 
 TCP reliability ends at delivering an ordered byte stream to the receiving socket. It does not prove the application parsed a complete message, accepted the request, saved the state, or sent a meaningful reply. The application must provide those guarantees. An acknowledgment can report acceptance, a request ID can identify a repeated request, and a timeout can tell the client when to stop waiting. Decide whether a retry repeats the same request or starts a new one before implementing it.
 
+### How a TCP connection opens and counts bytes
+
+TCP can promise an ordered stream because it numbers every byte. A new connection starts with the **three-way handshake**: three small packets that carry no game data and exist so each side can announce the number where its own count begins. [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) describes the exchange, and its original reason for it is to keep an old duplicate connection request from being mistaken for a new one.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C->>S: SYN, sequence 1000
+    S->>C: SYN and ACK, sequence 5000, acknowledges 1001
+    C->>S: ACK, acknowledges 5001
+    C->>S: 6 data bytes, numbered 1001 to 1006
+    S->>C: ACK, acknowledges 1007
+    C->>S: 7 data bytes, numbered 1007 to 1013
+    S->>C: ACK, acknowledges 1014
+```
+
+Every number in the diagram follows from two rules:
+
+- A **sequence number** names the position of a byte in one direction of the stream. The client picks 1000 to start and the server picks 5000. The SYN flag itself uses up one number, so the client's first data byte is 1001.
+- An **acknowledgment number** names the next byte the receiver is waiting for. The server's reply to a SYN at 1000 acknowledges 1000 + 1 = 1001, and the client's reply to a SYN at 5000 acknowledges 5000 + 1 = 5001.
+
+After that the client sends the two messages from the example above. The first is 4 + 2 = 6 bytes, so it occupies numbers 1001 to 1006 and the server acknowledges 1006 + 1 = 1007. The second is 4 + 3 = 7 bytes, so it occupies 1007 to 1013 and is acknowledged with 1013 + 1 = 1014. Because an acknowledgment names the next byte the receiver expects, it also says that every earlier byte has arrived. If the packet carrying bytes 1004 to 1006 is lost, the server keeps answering 1004, holds back every later byte, and hands nothing past the gap to `read` until the missing bytes are sent again. That hold-back is what keeps the stream ordered.
+
+Three consequences matter when you read game traffic:
+
+- The operating system performs the handshake inside the `connect` call, before the game's own code sends a byte. In a capture of a new connection, the first three rows are these packets, with the SYN and ACK flags set and no payload. The first game bytes appear in the fourth row.
+- It is a different step from the application handshake in [Lesson 9.3](/pages/6/02/), where a game client and server agree on a protocol version. The TCP handshake always comes first.
+- UDP has no handshake, so the first datagram can already carry game data.
+
+
 ## Byte order is part of the protocol
 
 The same integer has more than one possible byte order. Decimal `258` is
